@@ -62,7 +62,7 @@ pipeline {
                     withSonarQubeEnv("${SONARQUBE_SERVER}") {
 
                         sh """
-                        mvn sonar:sonar \
+                        mvn clean verify sonar:sonar \
                         -Dsonar.projectKey=${SONAR_PROJECT_KEY}
                         """
                     }
