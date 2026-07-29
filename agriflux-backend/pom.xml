@@ -100,6 +100,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- h2 in memory database (testing) -->
+		<dependency>
+    		<groupId>com.h2database</groupId>
+    		<artifactId>h2</artifactId>
+    		<scope>test</scope>
+		</dependency>
+
 		<!-- Cloudinary for Image Upload -->
 		<dependency>
 			<groupId>com.cloudinary</groupId>
