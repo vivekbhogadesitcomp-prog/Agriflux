@@ -7,16 +7,25 @@ pipeline {
         nodejs 'node22'
     }
 
+    environment {
+        BACKEND_DIR = 'agriflux-backend'
+        FRONTEND_DIR = 'agriflux-frontend'
+        SONARQUBE_SERVER = 'sonarqube'
+        SONAR_PROJECT_KEY = 'agriflux'
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
+                echo "========== CHECKOUT =========="
                 checkout scm
             }
         }
 
         stage('Show Workspace') {
             steps {
+                echo "========== WORKSPACE =========="
                 sh 'pwd'
                 sh 'ls -la'
             }
@@ -24,7 +33,9 @@ pipeline {
 
         stage('Backend Build') {
             steps {
-                dir('agriflux-backend') {
+                echo "========== BACKEND BUILD =========="
+
+                dir("${BACKEND_DIR}") {
                     sh 'mvn clean package -DskipTests'
                 }
             }
@@ -32,21 +43,61 @@ pipeline {
 
         stage('Frontend Build') {
             steps {
-                dir('agriflux-frontend') {
+                echo "========== FRONTEND BUILD =========="
+
+                dir("${FRONTEND_DIR}") {
                     sh 'npm install'
                     sh 'npm run build'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+
+                echo "========== SONARQUBE ANALYSIS =========="
+
+                dir("${BACKEND_DIR}") {
+
+                    withSonarQubeEnv("${SONARQUBE_SERVER}") {
+
+                        sh """
+                        mvn sonar:sonar \
+                        -Dsonar.projectKey=${SONAR_PROJECT_KEY}
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+
+                echo "========== QUALITY GATE =========="
+
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }
     }
 
     post {
+
         success {
-            echo 'Pipeline completed successfully.'
+            echo "======================================="
+            echo "Pipeline completed successfully."
+            echo "======================================="
         }
 
         failure {
-            echo 'Pipeline failed.'
+            echo "======================================="
+            echo "Pipeline failed."
+            echo "======================================="
+        }
+
+        always {
+            cleanWs()
         }
     }
 }
