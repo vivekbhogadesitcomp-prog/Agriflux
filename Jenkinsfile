@@ -80,6 +80,24 @@ pipeline {
                 }
             }
         }
+
+        stage('OWASP Dependency Check') {
+            steps {
+                script {
+                    def dcHome = tool 'dependency-check'
+
+                    sh """
+                    ${dcHome}/bin/dependency-check.sh \
+                    --project "Agriflux" \
+                    --scan ${WORKSPACE}/agriflux-backend \
+                    --format HTML \
+                    --format XML \
+                    --out ${WORKSPACE}/dependency-check-report
+                    """
+                }
+            }
+        }
+
     }
 
     post {
